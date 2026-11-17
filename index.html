@@ -494,6 +494,7 @@
           <div class="big" id="c-total">$&mdash;</div>
           <div class="lbl" id="c-total-l">Enter your numbers to see what's sitting there.</div>
           <div class="per" id="c-month" hidden></div>
+          <div class="per" id="c-work" hidden></div>
           <div class="row2" id="c-appt-row" hidden>
             <div class="mid" id="c-appt"></div>
             <div class="lbl">what one appointment from that list is worth to you, at your close rate</div>
@@ -682,6 +683,8 @@
       } else {
         tot.innerHTML = "$&mdash;"; lbl.textContent = "Enter your numbers to see what's sitting there."; mo.hidden = true;
       }
+      var wk = document.getElementById("c-work");
+      if (q && v && r && r > 0 && r <= 100) { wk.textContent = "At your " + r + "% close rate, that's about " + money(q * v * r / 100) + " in work you'd normally win."; wk.hidden = false; } else wk.hidden = true;
       var row = document.getElementById("c-appt-row");
       if (v && r && r > 0 && r <= 100) { document.getElementById("c-appt").textContent = money(v * r / 100); row.hidden = false; } else row.hidden = true;
     }
