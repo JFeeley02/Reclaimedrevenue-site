@@ -20,8 +20,8 @@ p.s{color:#6E6E73;font-size:14px;margin-top:20px}
 </div>
 <script>
 // Private helper for Reclaimed Revenue HQ's "Call in Zoom" button. Not linked anywhere on the site.
-// Opened as /dial.html?t=...#+18325551234. Chrome only lets a page open Zoom after a click ON this page,
-// so the Call button is pre-selected: press Enter (or click) -> Zoom dials -> this tab closes.
+// Opened as /dial.html?t=...#+18325551234. It tries to open Zoom on its own first; if Chrome requires a click
+// on this page, the Call button is pre-selected: press Enter (or click) -> Zoom dials -> this tab closes.
 // Anything without a valid US number goes to the homepage.
 (function () {
   var digits = (location.hash || "").slice(1).replace(/[^0-9]/g, "");
@@ -36,10 +36,19 @@ p.s{color:#6E6E73;font-size:14px;margin-top:20px}
   history.replaceState(null, "", location.pathname);
   document.getElementById("box").hidden = false;
   go.focus();
-  go.addEventListener("click", function () {
-    document.getElementById("s").textContent = "Dialing in Zoom…";
-    setTimeout(function () { window.close(); }, 1500);
-  });
+  var closing = false;
+  function done() { if (closing) return; closing = true; document.getElementById("s").textContent = "Dialing in Zoom…"; setTimeout(function () { window.close(); }, 1500); }
+  go.addEventListener("click", done);
+  // Dec 4: try to hand the number to Zoom right away (no Enter needed). If Chrome blocks it, the Call button
+  // stays selected as the fallback. When Zoom opens, this tab loses focus, so it closes itself.
+  window.addEventListener("blur", function () { if (tried) done(); });
+  document.addEventListener("visibilitychange", function () { if (tried && document.hidden) done(); });
+  var tried = false;
+  setTimeout(function () {
+    tried = true;
+    document.getElementById("s").textContent = "Opening Zoom… If nothing happens, press Enter or click Call.";
+    try { location.href = url; } catch (e) {}
+  }, 60);
 })();
 </script>
 </body>
